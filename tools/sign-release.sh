@@ -13,12 +13,36 @@ output=app/build/distribution
 filename="MorseKey-$version.apk"
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
-printf '%s' "$MORSEKEY_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$temp/key.p12"
-unset MORSEKEY_KEYSTORE_BASE64
+# Clipboard transfers can add a BOM, line breaks or invisible formatting marks.
+# Release passwords are generated as 48 unpadded base64url characters.
+python3 - "$temp" <<'PYTHON'
+import base64
+import os
+from pathlib import Path
+import re
+import sys
+import unicodedata
+
+def clean(name):
+    raw = os.environ[name]
+    return "".join(c for c in raw if not c.isspace() and unicodedata.category(c) != "Cf")
+
+directory = Path(sys.argv[1])
+password = clean("MORSEKEY_KEYSTORE_PASSWORD")
+if not re.fullmatch(r"[A-Za-z0-9_-]{48}", password):
+    sys.exit("MORSEKEY_KEYSTORE_PASSWORD has an invalid format. Check the repository secret.")
+try:
+    key = base64.b64decode(clean("MORSEKEY_KEYSTORE_BASE64"), validate=True)
+except ValueError:
+    sys.exit("MORSEKEY_KEYSTORE_BASE64 must contain the base64-encoded PKCS12 file.")
+(directory / "key.p12").write_bytes(key)
+(directory / "password").write_text(password, encoding="ascii")
+PYTHON
+unset MORSEKEY_KEYSTORE_BASE64 MORSEKEY_KEYSTORE_PASSWORD
 "$tools/apksigner" sign --ks "$temp/key.p12" --ks-type PKCS12 \
-    --ks-pass env:MORSEKEY_KEYSTORE_PASSWORD --ks-key-alias morsekey \
+    --ks-pass "file:$temp/password" --ks-key-alias morsekey \
     --v4-signing-enabled false --out "$temp/$filename" "$source_apk"
-unset MORSEKEY_KEYSTORE_PASSWORD
+rm -f -- "$temp/key.p12" "$temp/password"
 "$tools/zipalign" -c 4 "$temp/$filename"
 "$tools/apksigner" verify --verbose --print-certs "$temp/$filename" > "$temp/verification"
 grep -Fx 'Number of signers: 1' "$temp/verification"
