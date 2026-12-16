@@ -3,6 +3,11 @@
   MorseKey
 </h1>
 
+<p align="center">
+  <a href="https://github.com/raster0x2a/MorseKey/releases/latest"><strong>最新版の APK をダウンロード</strong></a>
+  · Android 8.0 以降
+</p>
+
 和文・欧文モールスを入力できる Android 用キーボードです。中央の「ツー」と「トン」で符号を打ち、和文ではかなを、欧文では英数字やローマ字経由の日本語を入力できます。かな漢字変換は端末内で動作します。
 
 Offline Morse code keyboard for Android 8.0+ with Wabun, International Morse, romaji input and Japanese conversion.
@@ -27,10 +32,24 @@ Offline Morse code keyboard for Android 8.0+ with Wabun, International Morse, ro
 
 ## 使い始める
 
-1. Android 8.0（API 26）以降の端末に [ビルドした APK](#ビルドとテスト) をインストールします。
+1. [最新リリース](https://github.com/raster0x2a/MorseKey/releases/latest) の **Assets** から拡張子が `.apk` のファイルをダウンロードし、端末で開いてインストールします。
 2. MorseKey を開き、**MorseKey を有効にする** から Android の設定で有効にします。
 3. アプリに戻って **MorseKey を選択する** を押し、キーボードを切り替えます。
 4. 「試し打ち」欄でトン、ツーの順に打ちます。初期設定では最後の打鍵から 850 ms 後に「イ」が入力されます。「確定」を押すと待ち時間を省けます。
+
+> [!NOTE]
+> 初回公開版 v1.2.1 から配布用の署名鍵を使用しています。署名が異なる開発版から移行する場合は、設定を控えてから開発版をアンインストールしてください。アンインストールすると設定が消去されます。
+
+### 配布ファイルの確認
+
+各リリースには APK と同名の `.sha256` ファイルが付属します。両方を同じディレクトリに保存し、次のコマンドで内容を確認できます。ファイル名は取得したバージョンに合わせます。
+
+```sh
+sha256sum -c MorseKey-1.2.1.apk.sha256
+apksigner verify --print-certs MorseKey-1.2.1.apk
+```
+
+署名証明書の SHA-256 は [公開フィンガープリント](tools/release-certificate.sha256) と照合できます。
 
 ## 欧文モールスで「日本」と入力する
 

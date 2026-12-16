@@ -1,0 +1,95 @@
+name: Release APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: ['app/build.gradle']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: morsekey-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.repository == 'raster0x2a/MorseKey' &&
+      (startsWith(github.ref, 'refs/tags/v') ||
+      (github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      startsWith(github.event.head_commit.message, 'Release v'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate release version and tag
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(sed -nE "s/^[[:space:]]*versionName '([0-9]+\.[0-9]+\.[0-9]+)'$/\1/p" app/build.gradle)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "${COMMIT_MESSAGE%%$'\n'*}" == "Release v$version" ]]
+          fi
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "::error::Release v$version already exists"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check dependencies, lint, test and build
+        run: |
+          sha256sum --check tools/checksums.sha256
+          ./gradlew --no-daemon :app:lintDebug :app:testDebugUnitTest :app:assembleRelease
+      - name: Sign APK and verify the release certificate
+        env:
+          MORSEKEY_KEYSTORE_BASE64: ${{ secrets.MORSEKEY_KEYSTORE_BASE64 }}
+          MORSEKEY_KEYSTORE_PASSWORD: ${{ secrets.MORSEKEY_KEYSTORE_PASSWORD }}
+        run: tools/sign-release.sh "$VERSION"
+      - name: Publish verified APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk="MorseKey-$VERSION.apk"
+          out=app/build/distribution
+          (cd "$out" && sha256sum -c "$apk.sha256")
+          notes="$RUNNER_TEMP/release.md"
+          if [[ -f "release-notes/$VERSION.md" ]]; then
+            cp "release-notes/$VERSION.md" "$notes"
+          else
+            echo "MorseKey v$VERSION for Android 8.0+" > "$notes"
+          fi
+          printf '\n### SHA-256\n\n```text\n%s\n%s  Signing certificate\n```\n' \
+            "$(cat "$out/$apk.sha256")" "$(cat tools/release-certificate.sha256)" >> "$notes"
+          gh release create "v$VERSION" "$out/$apk" "$out/$apk.sha256" \
+            --target "$GITHUB_SHA" --title "MorseKey v$VERSION" --notes-file "$notes"
+      - name: Download release assets and verify their signatures and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk="MorseKey-$VERSION.apk"
+          verify="$RUNNER_TEMP/verify"
+          mkdir -p "$verify"
+          gh release download "v$VERSION" --pattern "$apk" --pattern "$apk.sha256" --dir "$verify"
+          cmp "$verify/$apk.sha256" "app/build/distribution/$apk.sha256"
+          (cd "$verify" && sha256sum -c "$apk.sha256" && cat "$apk.sha256")
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$verify/$apk" \
+            | grep -Fx "Signer #1 certificate SHA-256 digest: $(cat tools/release-certificate.sha256)"
+          gh release view "v$VERSION" --json url,tagName,isDraft,isPrerelease

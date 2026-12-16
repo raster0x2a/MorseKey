@@ -45,3 +45,8 @@ signing/
 __pycache__/
 .DS_Store
 Thumbs.db
+
+# Private signing backups and local secret inputs
+*-keystore-base64.txt
+*-unlock.txt
+*.p12.b64

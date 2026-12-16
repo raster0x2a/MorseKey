@@ -47,3 +47,13 @@ sha256sum --check tools/checksums.sha256
 - 不具合報告には Android バージョン、入力方式、再現に使った符号列、期待した結果と実際の結果を記載します。例文には架空のデータを使います。
 - 修正には可能な限り再現テストを追加します。画面変更には個人情報を含まない比較画像があると確認しやすくなります。
 - 署名鍵、認証情報、端末のログ、実際の入力内容を含む画像は添付しないでください。
+
+## 配布版の作成
+
+公式リポジトリの [Release APK](.github/workflows/release.yml) は、`vX.Y.Z` タグの push、または `main` での手動実行に対応します。`app/build.gradle` のバージョンを変更し、件名を `Release vX.Y.Z` として `main` に直接 push した場合も、同じワークフローがタグとリリースを作成します。いずれか一つの方法を使います。
+
+1. `versionCode` を増やし、`versionName` を更新します。リリースノートは `release-notes/X.Y.Z.md` に記載します。
+2. 変更内容とテスト結果を確認し、配布するコミットを指定してワークフローを実行します。
+3. 公開後にワークフローが APK とチェックサムを再取得し、署名証明書とファイルの一致を確認します。
+
+署名には GitHub Actions のリポジトリシークレット `MORSEKEY_KEYSTORE_BASE64`（PKCS12 の Base64 表現）と `MORSEKEY_KEYSTORE_PASSWORD` を使用します。鍵のエイリアスは `morsekey` です。署名証明書の SHA-256 が [公開値](tools/release-certificate.sha256) と異なる場合、公開処理は停止します。通常のプルリクエストのテストでは署名鍵を使用しません。
