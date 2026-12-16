@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.mkd binary
+*.png binary
+app/src/main/assets/IPADIC-COPYING.txt -text

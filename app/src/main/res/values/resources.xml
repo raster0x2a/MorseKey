@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">MorseKey</string>
+    <string name="modes">和文・欧文モールス</string>
+    <string name="duration_ms">%1$d ms</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#78E4C4</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#101720</item>
+        <item name="android:statusBarColor">#101720</item>
+        <item name="android:navigationBarColor">#101720</item>
+    </style>
+</resources>

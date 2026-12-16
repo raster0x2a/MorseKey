@@ -1,0 +1,5 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="jp.morsekey.ime.Setup">
+    <subtype android:imeSubtypeMode="keyboard" android:imeSubtypeLocale="ja_JP"
+        android:label="@string/modes" android:isAsciiCapable="true"/>
+</input-method>
