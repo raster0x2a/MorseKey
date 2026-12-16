@@ -1,0 +1,47 @@
+# Gradle / Android Studio
+.gradle/
+.idea/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+local.properties
+.gradle-cache/
+.android/
+
+# Signing material and local configuration
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.der
+*.pk8
+key.properties
+keystore.properties
+signing.properties
+secrets.properties
+google-services.json
+.env
+.env.*
+secrets/
+signing/
+
+# Packages, test output and temporary files
+*.apk
+*.aab
+*.apks
+*.idsig
+*.zip
+*.log
+*.hprof
+*.class
+*.bak
+*.swp
+*.pyc
+__pycache__/
+.DS_Store
+Thumbs.db
