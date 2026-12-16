@@ -1,12 +1,29 @@
-# MorseKey
+<h1 align="center">
+  <img src="docs/images/morsekey.png" alt="" width="88" height="88"><br>
+  MorseKey
+</h1>
 
 和文・欧文モールスを入力できる Android 用キーボードです。中央の「ツー」と「トン」で符号を打ち、和文ではかなを、欧文では英数字やローマ字経由の日本語を入力できます。かな漢字変換は端末内で動作します。
 
 Offline Morse code keyboard for Android 8.0+ with Wabun, International Morse, romaji input and Japanese conversion.
 
+<p align="center">
+  <img src="docs/images/nihon.gif" width="440" alt="左下の和文をタップし、ABC を長押ししてローマ字入力に切り替え、NIHON を一文字ずつ確定して候補の「日本」を選ぶ操作">
+</p>
+
+<p align="center">
+  <strong>NIHON → にほん → 日本</strong><br>
+  手動確定モードでの入力例。白い丸はタップ位置、上段は打鍵ガイドです。
+</p>
+
+<details>
+<summary>キーボードと符号一覧を静止画で見る</summary>
+
 | 和文入力 | 符号一覧 | 欧文から日本語変換 |
 | :---: | :---: | :---: |
 | ![左にツー、右にトンを配置したキーボード](docs/images/main.png) | ![和文モールスの五十音表](docs/images/chart.png) | ![ローマ字の読みから候補を選ぶ画面](docs/images/roman-word.png) |
+
+</details>
 
 ## 使い始める
 
@@ -23,7 +40,7 @@ Offline Morse code keyboard for Android 8.0+ with Wabun, International Morse, ro
 | :---: | :---: | :---: | :---: | :---: |
 | －・ | ・・ | ・・・・ | －－－ | －・ |
 
-英字ごとに符号を確定すると「にほん」になります。候補欄の「日本」をタップするか、「変換」で候補を選び「確定」を押します。自動変換のプレビュー中に削除を 1 回押すと元の読みに戻せます。
+英字ごとに「確定」を押すか、自動確定を待ちます。5 文字打つと「にほん」と表示されます。候補欄の「日本」をタップするか、「変換」で候補を選び「確定」を押します。自動変換のプレビュー中に削除を 1 回押すと元の読みに戻せます。
 
 ## 主な操作
 
